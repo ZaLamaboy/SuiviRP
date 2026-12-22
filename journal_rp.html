@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#11100f">
+<title>Le Carnet — Journal personnel</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap');
+:root{
+  --bg:#11100f;--panel:#191715;--paper:#e4dccb;--ink:#28231e;
+  --muted:#928879;--gold:#c5a875;--line:rgba(197,168,117,.2);
+  --glow:rgba(220,177,103,.13);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#e8e0d3;font-family:'EB Garamond',serif;min-height:100vh;transition:background .4s}
+body.lamp-on{background:#211b14}
+body.lamp-on .desk{box-shadow:0 0 100px var(--glow)}
+button{font:inherit}
+.topbar{height:58px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,5vw,70px);font:11px 'DM Mono',monospace;letter-spacing:.18em;color:var(--muted)}
+.brand{color:var(--gold);letter-spacing:.35em}
+.lamp{border:1px solid var(--line);background:transparent;color:var(--gold);padding:9px 13px;cursor:pointer;font:10px 'DM Mono',monospace;letter-spacing:.1em}
+.lamp:hover{background:rgba(197,168,117,.1)}
+.layout{max-width:1180px;margin:0 auto;padding:68px 28px 90px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:65px}
+.sidebar{position:sticky;top:35px;height:max-content}
+.eyebrow{font:10px 'DM Mono',monospace;letter-spacing:.24em;color:var(--gold);text-transform:uppercase}
+h1{font-size:clamp(43px,6vw,72px);font-weight:400;line-height:.95;margin:17px 0 12px;letter-spacing:-.04em}
+.subtitle{font-size:19px;font-style:italic;color:#a89c8a;margin:0 0 38px}
+.side-label{font:10px 'DM Mono',monospace;color:var(--muted);letter-spacing:.18em;text-transform:uppercase;margin:0 0 13px}
+.entry-list{display:flex;flex-direction:column;gap:7px}
+.entry-btn{display:block;text-align:left;width:100%;padding:12px 12px;border:1px solid transparent;background:transparent;color:#b8ad9d;cursor:pointer;transition:.2s}
+.entry-btn span{display:block;font-size:17px}
+.entry-btn small{display:block;margin-top:3px;color:#777064;font:9px 'DM Mono',monospace;letter-spacing:.08em}
+.entry-btn:hover,.entry-btn.active{border-color:var(--line);background:rgba(197,168,117,.06);color:#f0e5d3}
+.entry-btn.active span{color:var(--gold)}
+.profile{margin-top:42px;padding-top:18px;border-top:1px solid var(--line);font-size:15px;color:#aaa092;line-height:1.8}
+.profile strong{color:#e4d8c6;font-weight:500}
+.desk{position:relative;min-width:0;transition:box-shadow .4s}
+.paper{background:var(--paper);color:var(--ink);padding:clamp(28px,5vw,62px) clamp(24px,6vw,76px);min-height:680px;position:relative;box-shadow:0 22px 65px rgba(0,0,0,.32);overflow:hidden}
+.paper:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.16;background-image:repeating-linear-gradient(0deg,transparent 0,transparent 31px,rgba(75,58,39,.12) 32px)}
+.paper:after{content:"";position:absolute;top:0;left:0;bottom:0;width:8px;background:linear-gradient(90deg,rgba(65,49,32,.12),transparent)}
+.paper-content{position:relative;z-index:1}
+.paper-head{display:flex;justify-content:space-between;gap:15px;border-bottom:1px solid rgba(40,35,30,.22);padding-bottom:16px;margin-bottom:32px;font:10px 'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#766a5a}
+.paper h2{font-size:clamp(34px,5vw,49px);font-weight:400;line-height:1.02;margin:0 0 10px;letter-spacing:-.025em}
+.kicker{font-size:19px;font-style:italic;color:#766a5a;margin:0 0 30px}
+.paper h3{font-size:24px;font-weight:500;margin:30px 0 10px}
+.paper p{font-size:20px;line-height:1.68;margin:0 0 17px}
+.paper .small-note{font-size:16px;color:#74695b;font-style:italic}
+.paper blockquote{margin:27px 0;padding:4px 0 4px 20px;border-left:2px solid #aa8b5e;font-size:23px;font-style:italic;color:#62513e}
+.crossed{text-decoration:line-through;color:#8e8274}
+.hand-note{display:inline-block;margin:12px 0 4px 12px;transform:rotate(-4deg);font-size:17px;color:#8a6544;font-style:italic}
+.page-foot{margin-top:45px;padding-top:14px;border-top:1px solid rgba(40,35,30,.2);display:flex;justify-content:space-between;color:#847766;font:10px 'DM Mono',monospace;letter-spacing:.1em}
+.controls{display:flex;align-items:center;justify-content:space-between;margin-top:17px;color:#887e70;font:10px 'DM Mono',monospace;letter-spacing:.12em}
+.nav-btn{background:transparent;border:1px solid var(--line);color:#c7b99f;padding:10px 14px;cursor:pointer}
+.nav-btn:hover{background:rgba(197,168,117,.08)}
+.nav-btn:disabled{opacity:.3;cursor:not-allowed}
+@media(max-width:760px){
+ .layout{grid-template-columns:1fr;gap:28px;padding:38px 16px 55px}
+ .sidebar{position:static}
+ h1{font-size:49px;margin-top:10px}
+ .subtitle{margin-bottom:22px}
+ .entry-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .profile{display:none}
+ .paper{min-height:600px;padding:28px 23px}
+ .paper p{font-size:18px}
+ .topbar{padding:0 16px}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">CARNET PERSONNEL</div>
+  <div id="topDate">ARCHIVES · NON CLASSÉES</div>
+  <button class="lamp" id="lampBtn" type="button">☼ ALLUMER LA LAMPE</button>
+</header>
+
+<main class="layout">
+  <aside class="sidebar">
+    <div class="eyebrow">Archives privées</div>
+    <h1 id="characterName">Nom du<br>personnage.</h1>
+    <p class="subtitle" id="tagline">Ce que je ne dis à personne.</p>
+    <p class="side-label">Entrées du journal</p>
+    <nav class="entry-list" id="entryList" aria-label="Entrées du journal"></nav>
+    <div class="profile">
+      <div><strong>Identité</strong> · <span id="profileName">Inconnue</span></div>
+      <div><strong>Rang</strong> · <span id="profileRank">Non renseigné</span></div>
+      <div><strong>Statut</strong> · <span id="profileStatus">Actif</span></div>
+    </div>
+  </aside>
+
+  <section class="desk" aria-live="polite">
+    <article class="paper">
+      <div class="paper-content">
+        <div class="paper-head"><span>Journal privé</span><span id="entryDate">Jour 01 · 00:00</span></div>
+        <div id="entryContent"></div>
+        <div class="page-foot"><span>NE PAS TRANSMETTRE</span><span id="pageNumber">FEUILLE 01</span></div>
+      </div>
+    </article>
+    <div class="controls">
+      <button class="nav-btn" id="prevBtn" type="button">← PRÉCÉDENT</button>
+      <span id="counter">01 / 03</span>
+      <button class="nav-btn" id="nextBtn" type="button">SUIVANT →</button>
+    </div>
+  </section>
+</main>
+
+<script>
+// Personnalise les informations et les textes dans cet objet.
+const journal = {
+  character: "Nom du<br>personnage.",
+  tagline: "Ce que je ne dis à personne.",
+  profile: { name: "À compléter", rank: "À compléter", status: "Actif" },
+  entries: [
+    {
+      nav: "Le commencement", sub: "La première trace",
+      date: "Jour 01 · 23:48",
+      title: "Tout a commencé ici.",
+      kicker: "Je devrais probablement garder ça pour moi.",
+      body: `
+        <p>Je ne sais pas vraiment pourquoi j'écris tout ça. Peut-être pour ne pas oublier. Peut-être parce qu'il y a des choses qu'on ne peut raconter à personne.</p>
+        <p>La journée avait pourtant commencé normalement. Rien ne laissait penser que quelque chose allait changer.</p>
+        <h3>Un sentiment étrange.</h3>
+        <p>Il y avait quelque chose dans l'air. Une présence que je n'arrivais pas à expliquer. J'ai essayé de l'ignorer, mais elle était toujours là.</p>
+        <blockquote>« Certaines choses changent sans prévenir. »</blockquote>
+        <p class="small-note">Je ne sais pas ce qui m'attend demain.</p>`
+    },
+    {
+      nav: "Après l'éveil", sub: "Quelque chose a changé",
+      date: "Jour 02 · 01:16",
+      title: "Je ne suis plus le même.",
+      kicker: "Il faut que je comprenne ce qui m'arrive.",
+      body: `
+        <p>Depuis cet événement, je ressens les choses différemment. Comme si une porte s'était ouverte quelque part en moi.</p>
+        <p>Je ne comprends pas encore ce que cela signifie. Les autres semblent ne rien remarquer, et je préfère que ça reste ainsi pour le moment.</p>
+        <h3>Une nouvelle réalité.</h3>
+        <p>J'ai essayé de reproduire cette sensation. Rien. Puis, pendant une seconde, elle est revenue.</p>
+        <p><span class="crossed">Je contrôle parfaitement la situation.</span></p>
+        <span class="hand-note">— Mensonge. Je n'ai aucune idée de ce que je fais.</span>`
+    },
+    {
+      nav: "La promesse", sub: "Une décision à tenir",
+      date: "Jour 03 · 02:04",
+      title: "Je n'abandonnerai pas.",
+      kicker: "Même si je dois tout recommencer.",
+      body: `
+        <p>J'ai longtemps cru que les choses finiraient par s'arranger toutes seules. Je sais maintenant que ce n'est pas comme ça que le monde fonctionne.</p>
+        <p>Je ne peux pas effacer ce qui s'est passé. Je peux seulement décider de ce que je ferai ensuite.</p>
+        <blockquote>« La prochaine fois, je serai prêt. »</blockquote>
+        <p>Je vais continuer à avancer. Pas pour prouver quelque chose aux autres. Pour ne plus être impuissant face à ce qui compte.</p>
+        <p class="small-note">Fin de l'entrée. Pour l'instant.</p>`
+    }
+  ]
+};
+
+let current = 0;
+const $ = id => document.getElementById(id);
+
+function render(){
+  const entry = journal.entries[current];
+  $("characterName").innerHTML = journal.character;
+  $("tagline").textContent = journal.tagline;
+  $("profileName").textContent = journal.profile.name;
+  $("profileRank").textContent = journal.profile.rank;
+  $("profileStatus").textContent = journal.profile.status;
+  $("entryDate").textContent = entry.date;
+  $("entryContent").innerHTML = `<h2>${entry.title}</h2><p class="kicker">${entry.kicker}</p>${entry.body}`;
+  $("pageNumber").textContent = `FEUILLE ${String(current+1).padStart(2,"0")}`;
+  $("counter").textContent = `${String(current+1).padStart(2,"0")} / ${String(journal.entries.length).padStart(2,"0")}`;
+  $("prevBtn").disabled = current === 0;
+  $("nextBtn").disabled = current === journal.entries.length-1;
+  document.querySelectorAll(".entry-btn").forEach((btn,i)=>btn.classList.toggle("active",i===current));
+}
+function buildNav(){
+  $("entryList").innerHTML = "";
+  journal.entries.forEach((entry,i)=>{
+    const btn = document.createElement("button");
+    btn.className = "entry-btn";
+    btn.type = "button";
+    btn.innerHTML = `<span>${String(i+1).padStart(2,"0")} · ${entry.nav}</span><small>${entry.sub}</small>`;
+    btn.addEventListener("click",()=>{current=i;render();});
+    $("entryList").appendChild(btn);
+  });
+}
+$("prevBtn").addEventListener("click",()=>{if(current>0){current--;render();}});
+$("nextBtn").addEventListener("click",()=>{if(current<journal.entries.length-1){current++;render();}});
+$("lampBtn").addEventListener("click",()=>{
+  document.body.classList.toggle("lamp-on");
+  const on=document.body.classList.contains("lamp-on");
+  $("lampBtn").textContent=on?"☾ ÉTEINDRE LA LAMPE":"☼ ALLUMER LA LAMPE";
+});
+buildNav();
+render();
+</script>
+</body>
+</html>
